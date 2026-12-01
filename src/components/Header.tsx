@@ -2,7 +2,7 @@
 
 import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
 import { getContrastInk, isDarkHex } from '@/lib/articleMeta';
@@ -59,9 +59,11 @@ function DesktopSearchForm({
 
 function MobileAppHeader({
   currentCategory,
+  isKlinikkPage,
   accentInk,
 }: {
   currentCategory: string;
+  isKlinikkPage: boolean;
   accentInk: string;
 }) {
   const { siteName, shortMark, displayDomain, categories, layoutVariant, theme } = SITE_CONFIG;
@@ -166,20 +168,20 @@ function MobileAppHeader({
         <div className="flex items-center gap-2 px-4 py-1.5 w-max">
           <Link
             href="/"
-            aria-current={!currentCategory ? 'page' : undefined}
+            aria-current={!currentCategory && !isKlinikkPage ? 'page' : undefined}
             className="snap-start inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-xs font-bold whitespace-nowrap border transition-colors"
             style={{
-              backgroundColor: !currentCategory
+              backgroundColor: !currentCategory && !isKlinikkPage
                 ? 'var(--accent)'
                 : isDarkMobile
                 ? 'rgba(255,255,255,0.08)'
                 : 'var(--surface)',
-              borderColor: !currentCategory
+              borderColor: !currentCategory && !isKlinikkPage
                 ? 'var(--accent)'
                 : isDarkMobile
                 ? 'rgba(255,255,255,0.2)'
                 : 'var(--border)',
-              color: !currentCategory
+              color: !currentCategory && !isKlinikkPage
                 ? accentInk
                 : useHeaderPalette
                 ? 'var(--header-ink)'
@@ -187,6 +189,18 @@ function MobileAppHeader({
             }}
           >
             Alle
+          </Link>
+          <Link
+            href="/klinikk"
+            aria-current={isKlinikkPage ? 'page' : undefined}
+            className="snap-start inline-flex items-center justify-center min-h-[44px] px-4 rounded-full text-xs font-bold whitespace-nowrap border transition-colors"
+            style={{
+              backgroundColor: isKlinikkPage ? 'var(--accent)' : 'var(--accent-soft)',
+              borderColor: 'var(--accent)',
+              color: isKlinikkPage ? accentInk : 'var(--accent)',
+            }}
+          >
+            Nettside for klinikker
           </Link>
           {categories.map((category) => {
             const isActive = currentCategory.toLowerCase() === category.toLowerCase();
@@ -227,10 +241,12 @@ function MobileAppHeader({
 function DesktopHeader({
   currentCategory,
   currentSearch,
+  isKlinikkPage,
   accentInk,
 }: {
   currentCategory: string;
   currentSearch: string;
+  isKlinikkPage: boolean;
   accentInk: string;
 }) {
   const today = new Date().toLocaleDateString('nb-NO', {
@@ -552,11 +568,11 @@ function DesktopHeader({
           >
             <Link
               href="/"
-              aria-current={!currentCategory ? 'page' : undefined}
+              aria-current={!currentCategory && !isKlinikkPage ? 'page' : undefined}
               className="min-h-[48px] px-2 flex items-center border-b-2 transition-colors"
               style={{
-                borderColor: !currentCategory ? 'var(--accent)' : 'transparent',
-                color: !currentCategory ? 'var(--accent)' : 'var(--ink)',
+                borderColor: !currentCategory && !isKlinikkPage ? 'var(--accent)' : 'transparent',
+                color: !currentCategory && !isKlinikkPage ? 'var(--accent)' : 'var(--ink)',
               }}
             >
               Forside
@@ -578,6 +594,17 @@ function DesktopHeader({
                 </Link>
               );
             })}
+            <Link
+              href="/klinikk"
+              aria-current={isKlinikkPage ? 'page' : undefined}
+              className="min-h-[48px] px-3 flex items-center border-b-2 transition-opacity hover:opacity-85"
+              style={{
+                borderColor: isKlinikkPage ? 'var(--accent)' : 'transparent',
+                color: 'var(--accent)',
+              }}
+            >
+              Nettside for klinikker
+            </Link>
           </nav>
 
           <div className="py-1.5">
@@ -594,17 +621,24 @@ function DesktopHeader({
 }
 
 function HeaderInner({ activeCategory }: HeaderProps) {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const isKlinikkPage = pathname?.startsWith('/klinikk') ?? false;
   const currentCategory = activeCategory ?? searchParams?.get('kategori') ?? '';
   const currentSearch = searchParams?.get('sok') ?? '';
   const accentInk = getContrastInk(SITE_CONFIG.theme.accent);
 
   return (
     <>
-      <MobileAppHeader currentCategory={currentCategory} accentInk={accentInk} />
+      <MobileAppHeader
+        currentCategory={currentCategory}
+        isKlinikkPage={isKlinikkPage}
+        accentInk={accentInk}
+      />
       <DesktopHeader
         currentCategory={currentCategory}
         currentSearch={currentSearch}
+        isKlinikkPage={isKlinikkPage}
         accentInk={accentInk}
       />
     </>
@@ -616,10 +650,15 @@ function HeaderFallback({ activeCategory }: HeaderProps) {
   const currentCategory = activeCategory ?? '';
   return (
     <>
-      <MobileAppHeader currentCategory={currentCategory} accentInk={accentInk} />
+      <MobileAppHeader
+        currentCategory={currentCategory}
+        isKlinikkPage={false}
+        accentInk={accentInk}
+      />
       <DesktopHeader
         currentCategory={currentCategory}
         currentSearch=""
+        isKlinikkPage={false}
         accentInk={accentInk}
       />
     </>

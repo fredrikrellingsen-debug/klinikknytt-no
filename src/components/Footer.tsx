@@ -87,6 +87,15 @@ export default function Footer() {
                   Forside og siste saker
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/klinikk"
+                  className="inline-flex items-center min-h-[44px] hover:underline font-bold"
+                  style={{ color: darkSurface ? 'var(--header-ink)' : 'var(--accent)' }}
+                >
+                  Nettside for klinikker
+                </Link>
+              </li>
               {categories.map((cat) => (
                 <li key={cat}>
                   <Link
@@ -174,6 +183,13 @@ export default function Footer() {
             </a>
           </p>
           <div className="flex items-center gap-6">
+            <Link
+              href="/klinikk"
+              className="hover:underline min-h-[44px] inline-flex items-center font-semibold"
+              style={{ color: primaryText }}
+            >
+              Nettside for klinikker
+            </Link>
             <Link
               href="/annonsering"
               className="hover:underline min-h-[44px] inline-flex items-center"
