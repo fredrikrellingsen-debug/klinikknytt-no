@@ -64,7 +64,7 @@ export const SITE_CONFIG: SiteConfig = {
   description: "Klinikknytt dekker private helsetjenester i Norge – med fagartikler og veiledere om tannhelse, fysioterapi, kiropraktikk, optikk og moderne klinikkdrift.",
   categories: ["Tannhelse", "Fysioterapi & Kropp", "Privatklinikk", "Optikk & Syn", "Behandling"],
   editorialEmail: "redaksjonen@klinikknytt.no",
-  tipsEmail: "tips@klinikknytt.no",
+  tipsEmail: "redaksjonen@klinikknytt.no",
   publisherLegalName: "Klinikknytt Redaksjon",
   heroImage: '/images/hero.webp',
   heroAlt: "Moderne skandinavisk privatklinikk og konsultasjonsrom i dagslys",
