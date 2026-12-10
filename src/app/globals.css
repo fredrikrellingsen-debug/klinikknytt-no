@@ -240,3 +240,46 @@ textarea:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+
+/*
+ * «Les også»-boks inne i artikkelteksten (satt inn av injiserLesOgsa i
+ * lib/articleMeta.ts). Boksen ligger i selve teksten, ikke nederst, slik at
+ * den fanger leseren som er på vei ut — og gir en intern lenke fra en
+ * indeksert side til en annen.
+ */
+.magazine-prose .les-ogsa-boks {
+  margin: 2rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0.5rem;
+  background-color: var(--bg);
+}
+
+.magazine-prose .les-ogsa-boks .les-ogsa-tittel {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.magazine-prose .les-ogsa-boks ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.magazine-prose .les-ogsa-boks li {
+  margin: 0.3rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.magazine-prose .les-ogsa-boks a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

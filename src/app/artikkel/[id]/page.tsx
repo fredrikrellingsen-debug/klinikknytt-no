@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import AdBanner from '@/components/AdBanner';
@@ -11,6 +11,8 @@ import ShareButton from '@/components/ShareButton';
 import { SITE_CONFIG } from '@/config/site';
 import { getDomainCandidates } from '@/lib/domain';
 import { filterPublicTags, sanitizeHtml, sanitizeImageSrc } from '@/lib/sanitize';
+import { erCuid, finnIdFraSlug } from '@/lib/slug';
+import { hentSlugKart, slugFor } from '@/lib/artikkelSlug';
 import {
   estimateReadMinutes,
   extractCategory,
@@ -18,6 +20,9 @@ import {
   extractFirstImage,
   formatNorwegianDate,
   getContrastInk,
+  injiserLesOgsa,
+  lagMetaBeskrivelse,
+  lagSidetittel,
   mediaSrcSet,
   RELATED_IMAGE_SIZES,
 } from '@/lib/articleMeta';
@@ -106,14 +111,51 @@ function getSafeWebsiteUrl(raw?: string | null): string | null {
   }
 }
 
+/**
+ * Slår opp artikkelen enten leseren kom med den gamle CUID-adressen eller med
+ * den lesbare slug-en. Slug-kartet bygges fra alle publiserte titler, fordi en
+ * slug bare er unik i kraft av at hele settet er med (se `lib/slug.ts`).
+ */
+async function finnArtikkelOppslag(idEllerSlug: string, domainCandidates: string[]) {
+  if (erCuid(idEllerSlug)) {
+    const finnes = await prisma.article
+      .findFirst({
+        where: {
+          id: idEllerSlug,
+          status: 'published',
+          publisher: { domain: { in: domainCandidates } },
+        },
+        select: { id: true },
+      })
+      .catch(() => null);
+    if (!finnes) return null;
+
+    const kart = await hentSlugKart(domainCandidates);
+    return { artikkelId: finnes.id, slug: slugFor(kart, finnes.id), kart };
+  }
+
+  const kart = await hentSlugKart(domainCandidates);
+  const artikkelId = finnIdFraSlug(kart, idEllerSlug);
+  if (!artikkelId) return null;
+  return { artikkelId, slug: idEllerSlug, kart };
+}
+
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
-  const { id } = await params;
+  const { id: idEllerSlug } = await params;
   const domainCandidates = getDomainCandidates(SITE_CONFIG.domain);
+
+  const oppslag = await finnArtikkelOppslag(idEllerSlug, domainCandidates);
+  if (!oppslag) {
+    return {
+      title: 'Artikkel ikke funnet',
+      description: 'Artikkelen du leter etter finnes ikke.',
+    };
+  }
 
   const article = await prisma.article
     .findFirst({
       where: {
-        id,
+        id: oppslag.artikkelId,
         status: 'published',
         publisher: { domain: { in: domainCandidates } },
       },
@@ -136,19 +178,23 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   }
 
   const siteName = SITE_CONFIG.siteName;
-  const description = extractExcerpt(article.content, 158);
-  const articleUrl = `https://${SITE_CONFIG.displayDomain}/artikkel/${article.id}`;
+  const description = lagMetaBeskrivelse(article.content, 155);
+  const articleUrl = `https://${SITE_CONFIG.displayDomain}/artikkel/${oppslag.slug}`;
   const ogImage = sanitizeImageSrc(extractFirstImage(article.content));
   const category = extractCategory(article, SITE_CONFIG.categories);
+  // Søketittelen skal rommes av Google (ca. 60 tegn) uten at Google kutter
+  // midt i et ord. `absolute` hindrer at malen «| Borettslagsavtalen» spiser
+  // 22 av tegnene; Google viser nettstedets navn selv.
+  const sidetittel = lagSidetittel(article.title);
 
   return {
-    title: article.title,
+    title: { absolute: sidetittel },
     description,
     alternates: {
       canonical: articleUrl,
     },
     openGraph: {
-      title: `${article.title} | ${siteName}`,
+      title: sidetittel,
       description,
       url: articleUrl,
       siteName,
@@ -174,13 +220,28 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
-  const { id } = await params;
+  const { id: idEllerSlug } = await params;
   const domainCandidates = getDomainCandidates(SITE_CONFIG.domain);
+
+  const oppslag = await finnArtikkelOppslag(idEllerSlug, domainCandidates);
+  if (!oppslag) {
+    notFound();
+  }
+
+  /*
+   * Den gamle CUID-adressen skal ikke rendres. Proxy-en (`src/proxy.ts`) svarer
+   * 301 via `/kanonisk/[id]`; dette er reserven dersom proxy-en ikke er på
+   * plass (for eksempel ved en direkte server-rendring): Next svarer da 308,
+   * som også er en permanent omdirigering.
+   */
+  if (erCuid(idEllerSlug)) {
+    permanentRedirect(`/artikkel/${oppslag.slug}`);
+  }
 
   const article = await prisma.article
     .findFirst({
       where: {
-        id,
+        id: oppslag.artikkelId,
         status: 'published',
         publisher: { domain: { in: domainCandidates } },
       },
@@ -240,7 +301,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       .catch(() => []),
   ]);
 
-  const articleUrl = `https://${SITE_CONFIG.displayDomain}/artikkel/${article.id}`;
+  const artikkelSlug = slugFor(oppslag.kart, article.id);
+  const articleUrl = `https://${SITE_CONFIG.displayDomain}/artikkel/${artikkelSlug}`;
   const isEditorial = isEditorialCustomer(article.customer, domainCandidates);
   const cleanHtml = sanitizeHtml(article.content, { sponsoredLinks: !isEditorial }).replace(STRIP_DATA_CATEGORY_DIV, '');
   const publicTags = filterPublicTags(article.customer?.tags);
@@ -251,6 +313,24 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const absoluteImageUrl = heroOrArticleImg.startsWith('http')
     ? heroOrArticleImg
     : `https://${SITE_CONFIG.displayDomain}${heroOrArticleImg}`;
+
+  /*
+   * «Les også» inne i selve teksten: to saker som leseren ellers ikke ville
+   * sett, med intern lenke fra denne indekserte siden. Samme kategori først,
+   * så rekkefølgen fra den relaterte spørringen ellers.
+   */
+  const lesOgsaLenker = [...relatedArticles]
+    .sort((a, b) => {
+      const aLik = extractCategory(a, SITE_CONFIG.categories) === category ? 0 : 1;
+      const bLik = extractCategory(b, SITE_CONFIG.categories) === category ? 0 : 1;
+      return aLik - bLik;
+    })
+    .slice(0, 2)
+    .map((rel) => ({
+      tittel: rel.title,
+      sti: `/artikkel/${slugFor(oppslag.kart, rel.id)}`,
+    }));
+  const innholdHtml = injiserLesOgsa(cleanHtml, lesOgsaLenker);
 
   const accentInk = getContrastInk(SITE_CONFIG.theme.accent);
   const variant = SITE_CONFIG.layoutVariant;
@@ -411,6 +491,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   domain={SITE_CONFIG.displayDomain}
                   article={{
                     id: article.id,
+                    slug: artikkelSlug,
                     title: article.title,
                     category,
                     image: heroOrArticleImg,
@@ -432,7 +513,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           >
             <div
               className="magazine-prose prose prose-stone max-w-[68ch] mx-auto prose-headings:font-bold prose-img:rounded-lg"
-              dangerouslySetInnerHTML={{ __html: cleanHtml }}
+              dangerouslySetInnerHTML={{ __html: innholdHtml }}
             />
 
             {/* Mid-Article Ad Banner Slot */}
@@ -576,6 +657,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 // Samme kortmal som forsiden: 1200x675 ned til ca. 368 px bredde.
                 const relSrcSet = mediaSrcSet(relImage);
                 const relMinutes = estimateReadMinutes(rel.content);
+                const relSlug = slugFor(oppslag.kart, rel.id);
 
                 return (
                   <article
@@ -588,7 +670,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   >
                     <div>
                       <div className="relative overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
-                        <Link href={`/artikkel/${rel.id}`} className="block">
+                        <Link href={`/artikkel/${relSlug}`} className="block">
                           <img
                             src={relImage}
                             alt={rel.title}
@@ -618,7 +700,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                           <span aria-hidden="true">•</span>
                           <span>{relMinutes} min lesing</span>
                         </div>
-                        <Link href={`/artikkel/${rel.id}`} className="block">
+                        <Link href={`/artikkel/${relSlug}`} className="block">
                           <h3
                             className="text-base sm:text-lg font-bold leading-snug group-hover:opacity-80 transition-opacity line-clamp-3"
                             style={{ fontFamily: 'var(--font-heading)', color: 'var(--ink)' }}
@@ -634,7 +716,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       style={{ borderColor: 'var(--border)' }}
                     >
                       <Link
-                        href={`/artikkel/${rel.id}`}
+                        href={`/artikkel/${relSlug}`}
                         className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider min-h-[44px] hover:underline"
                         style={{ color: 'var(--accent)' }}
                       >
@@ -645,6 +727,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                         domain={SITE_CONFIG.displayDomain}
                         article={{
                           id: rel.id,
+                          slug: relSlug,
                           title: rel.title,
                           category: relCategory,
                           image: relImage,

@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from '@/config/site';
 import { prisma } from '@/lib/prisma';
 import { getDomainCandidates } from '@/lib/domain';
+import { hentSlugKart, slugFor } from '@/lib/artikkelSlug';
 
 /**
  * /llms.txt — magasinet fortalt til en AI-motor, i ren tekst.
@@ -18,6 +19,8 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const base = `https://${SITE_CONFIG.displayDomain}`;
   const domener = getDomainCandidates(SITE_CONFIG.domain);
+
+  const slugKart = await hentSlugKart(domener);
 
   const saker = await prisma.article
     .findMany({
@@ -55,7 +58,7 @@ export async function GET() {
   } else {
     for (const sak of saker) {
       const dato = sak.publishedAt ? ` (${sak.publishedAt.toISOString().slice(0, 10)})` : '';
-      linjer.push(`- [${sak.title}](${base}/artikkel/${sak.id})${dato}`);
+      linjer.push(`- [${sak.title}](${base}/artikkel/${slugFor(slugKart, sak.id)})${dato}`);
     }
   }
 

@@ -9,7 +9,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/'],
+        // /kanonisk/ er den interne ruten som svarer 301 fra gamle CUID-adresser.
+        // Den skal aldri indekseres; den er en omdirigering, ikke et mål.
+        disallow: ['/api/', '/kanonisk/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

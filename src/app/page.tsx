@@ -6,6 +6,7 @@ import BookmarkButton from '@/components/BookmarkButton';
 import { SITE_CONFIG } from '@/config/site';
 import { MagasinBand } from '@/components/MagasinBand';
 import { getDomainCandidates } from '@/lib/domain';
+import { hentSlugKart, slugFor } from '@/lib/artikkelSlug';
 import { sanitizeImageSrc } from '@/lib/sanitize';
 import {
   CARD_IMAGE_SIZES,
@@ -35,6 +36,7 @@ export const revalidate = 60;
 
 interface EnrichedArticle {
   id: string;
+  slug: string;
   title: string;
   content: string;
   publishedAt: Date | null;
@@ -54,6 +56,8 @@ export default async function Frontpage({
   // Next 15/16: searchParams er en Promise og må awaites.
   const params = (await searchParams) ?? {};
   const domainCandidates = getDomainCandidates(SITE_CONFIG.domain);
+  // Slug-kartet bygges fra alle publiserte titler, ikke bare dem som vises.
+  const slugKart = await hentSlugKart(domainCandidates);
 
   const publisher = await prisma.publisher
     .findFirst({
@@ -83,6 +87,7 @@ export default async function Frontpage({
 
   const allEnriched: EnrichedArticle[] = rawArticles.map((article) => ({
     id: article.id,
+    slug: slugFor(slugKart, article.id),
     title: article.title,
     content: article.content,
     publishedAt: article.publishedAt,
@@ -151,14 +156,30 @@ export default async function Frontpage({
       : 'rounded-sm';
 
   const useEditorialShowcase = !isFiltered && articles.length >= 4;
-  const heroArticle = articles[0];
-  const featuredStrip = useEditorialShowcase ? articles.slice(1, 3) : [];
-  const feedArticles = useEditorialShowcase ? articles.slice(3) : articles.slice(1);
+
+  /*
+   * Forsiden skal ikke vokse i det uendelige.
+   *
+   * Hver publisert sak tegnes som et kort, og hvert kort finnes både i markup
+   * og i Next-payloaden. Arkivet vokser med nye saker, så uten et tak vokser
+   * første-HTML-en med det. De nyeste 15 vises; resten er lenket fra
+   * kategorisidene, fra «Les også» på hver artikkel og fra sitemap-en.
+   * Er leseren i en kategori eller et søk, vises alle treffene — da har hun
+   * bedt om dem.
+   */
+  const FORSIDE_MAKS_KORT = 15;
+  const visteArtikler = isFiltered ? articles : articles.slice(0, FORSIDE_MAKS_KORT);
+  const skjulteSaker = articles.length - visteArtikler.length;
+
+  const heroArticle = visteArtikler[0];
+  const featuredStrip = useEditorialShowcase ? visteArtikler.slice(1, 3) : [];
+  const feedArticles = useEditorialShowcase ? visteArtikler.slice(3) : visteArtikler.slice(1);
   const latestSidebar = allEnriched.slice(0, 5);
 
   const renderHeroCard = (hero: EnrichedArticle) => {
     const bookmarkPayload = {
       id: hero.id,
+      slug: hero.slug,
       title: hero.title,
       category: hero.category,
       image: hero.image,
@@ -179,7 +200,7 @@ export default async function Frontpage({
         >
           {/* Desktop/Pad: Dramatisk redaksjonell overlay; Mobil: ren vertikal stack */}
           <div className="relative">
-            <Link href={`/artikkel/${hero.id}`} className="block relative overflow-hidden">
+            <Link href={`/artikkel/${hero.slug}`} className="block relative overflow-hidden">
               <div className="w-full aspect-[16/9] max-h-[540px] overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
                 <img
                   src={hero.image}
@@ -228,7 +249,7 @@ export default async function Frontpage({
                 )}
               </div>
 
-              <Link href={`/artikkel/${hero.id}`} className="block group/title">
+              <Link href={`/artikkel/${hero.slug}`} className="block group/title">
                 <h1
                   className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.65rem] font-black leading-[1.12] tracking-tight text-[var(--ink)] md:text-white group-hover/title:underline decoration-2 underline-offset-4"
                   style={{ fontFamily: 'var(--font-heading)' }}
@@ -243,7 +264,7 @@ export default async function Frontpage({
 
               <div className="pt-1">
                 <Link
-                  href={`/artikkel/${hero.id}`}
+                  href={`/artikkel/${hero.slug}`}
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-90"
                   style={{ backgroundColor: 'var(--accent)', color: accentInk }}
                 >
@@ -266,7 +287,7 @@ export default async function Frontpage({
           }}
         >
           <div className="lg:col-span-7 relative overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
-            <Link href={`/artikkel/${hero.id}`} className="block h-full">
+            <Link href={`/artikkel/${hero.slug}`} className="block h-full">
               <img
                 src={hero.image}
                 alt={hero.title}
@@ -304,7 +325,7 @@ export default async function Frontpage({
                 </span>
               </div>
 
-              <Link href={`/artikkel/${hero.id}`} className="block">
+              <Link href={`/artikkel/${hero.slug}`} className="block">
                 <h1
                   className="text-2xl sm:text-3xl xl:text-[2.15rem] font-extrabold leading-[1.16] tracking-tight transition-opacity group-hover:opacity-85"
                   style={{ fontFamily: 'var(--font-heading)', color: 'var(--ink)' }}
@@ -327,7 +348,7 @@ export default async function Frontpage({
                 {formatNorwegianDate(hero.publishedAt, 'short')}
               </span>
               <Link
-                href={`/artikkel/${hero.id}`}
+                href={`/artikkel/${hero.slug}`}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-90"
                 style={{ backgroundColor: 'var(--accent)', color: accentInk }}
               >
@@ -351,7 +372,7 @@ export default async function Frontpage({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-7 relative overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
-              <Link href={`/artikkel/${hero.id}`} className="block h-full">
+              <Link href={`/artikkel/${hero.slug}`} className="block h-full">
                 <img
                   src={hero.image}
                   alt={hero.title}
@@ -398,7 +419,7 @@ export default async function Frontpage({
                 )}
               </div>
 
-              <Link href={`/artikkel/${hero.id}`} className="block">
+              <Link href={`/artikkel/${hero.slug}`} className="block">
                 <h1
                   className="text-2xl sm:text-3xl xl:text-4xl font-black leading-[1.12] tracking-tight transition-opacity group-hover:opacity-80"
                   style={{ fontFamily: 'var(--font-heading)', color: 'var(--ink)' }}
@@ -413,7 +434,7 @@ export default async function Frontpage({
 
               <div className="pt-2">
                 <Link
-                  href={`/artikkel/${hero.id}`}
+                  href={`/artikkel/${hero.slug}`}
                   className="inline-flex items-center gap-1.5 min-h-[44px] px-5 text-xs font-black uppercase tracking-wider rounded-sm transition-opacity hover:opacity-90"
                   style={{ backgroundColor: 'var(--accent)', color: accentInk }}
                 >
@@ -437,7 +458,7 @@ export default async function Frontpage({
       >
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-7 relative overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
-            <Link href={`/artikkel/${hero.id}`} className="block h-full">
+            <Link href={`/artikkel/${hero.slug}`} className="block h-full">
               <img
                 src={hero.image}
                 alt={hero.title}
@@ -475,7 +496,7 @@ export default async function Frontpage({
                 />
               </div>
 
-              <Link href={`/artikkel/${hero.id}`} className="block">
+              <Link href={`/artikkel/${hero.slug}`} className="block">
                 <h1
                   className="text-2xl sm:text-3xl xl:text-[2.35rem] font-black leading-[1.14] tracking-tight transition-opacity group-hover:opacity-80"
                   style={{ fontFamily: 'var(--font-heading)', color: 'var(--ink)' }}
@@ -499,7 +520,7 @@ export default async function Frontpage({
               </div>
 
               <Link
-                href={`/artikkel/${hero.id}`}
+                href={`/artikkel/${hero.slug}`}
                 className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider min-h-[44px] hover:underline"
                 style={{ color: 'var(--accent)' }}
               >
@@ -515,6 +536,7 @@ export default async function Frontpage({
   const renderArticleCard = (article: EnrichedArticle, featured = false) => {
     const bookmarkPayload = {
       id: article.id,
+      slug: article.slug,
       title: article.title,
       category: article.category,
       image: article.image,
@@ -535,7 +557,7 @@ export default async function Frontpage({
       >
         <div>
           <div className="relative overflow-hidden" style={{ backgroundColor: 'var(--bg)' }}>
-            <Link href={`/artikkel/${article.id}`} className="block">
+            <Link href={`/artikkel/${article.slug}`} className="block">
               <img
                 src={article.image}
                 alt={article.title}
@@ -578,7 +600,7 @@ export default async function Frontpage({
               </span>
             </div>
 
-            <Link href={`/artikkel/${article.id}`} className="block">
+            <Link href={`/artikkel/${article.slug}`} className="block">
               <h3
                 className={`${
                   featured ? 'text-xl sm:text-2xl' : 'text-lg'
@@ -603,7 +625,7 @@ export default async function Frontpage({
           style={{ borderColor: 'var(--border)' }}
         >
           <Link
-            href={`/artikkel/${article.id}`}
+            href={`/artikkel/${article.slug}`}
             className="text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1 min-h-[44px] hover:underline"
             style={{ color: 'var(--accent)' }}
           >
@@ -804,6 +826,34 @@ export default async function Frontpage({
                   </div>
                 </section>
               )}
+
+              {skjulteSaker > 0 && (
+                <div
+                  className="border p-5 text-sm leading-relaxed space-y-2"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--muted)',
+                  }}
+                >
+                  <p>
+                    Her vises de {visteArtikler.length} nyeste sakene. {skjulteSaker} eldre{' '}
+                    {skjulteSaker === 1 ? 'sak' : 'saker'} finner du i kategorioversikten:
+                  </p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {SITE_CONFIG.categories.map((kategori) => (
+                      <Link
+                        key={kategori}
+                        href={`/?kategori=${encodeURIComponent(kategori)}`}
+                        className="inline-flex items-center min-h-[44px] font-semibold underline underline-offset-2 hover:opacity-80"
+                        style={{ color: 'var(--accent)' }}
+                      >
+                        {kategori}
+                      </Link>
+                    ))}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Editorial Sidebar */}
@@ -838,7 +888,7 @@ export default async function Frontpage({
                   {latestSidebar.map((item, idx) => (
                     <li key={item.id} className="py-3.5 first:pt-0 last:pb-0">
                       <Link
-                        href={`/artikkel/${item.id}`}
+                        href={`/artikkel/${item.slug}`}
                         className="group flex items-start gap-3.5 min-h-[44px]"
                       >
                         <span

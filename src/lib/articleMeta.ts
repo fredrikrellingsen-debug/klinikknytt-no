@@ -127,6 +127,137 @@ export function extractExcerpt(html: string, maxLength: number = 180): string {
 }
 
 /**
+ * Tittel for <title> i Google-søket.
+ *
+ * Målt 10.12.2026 var titlene 96–110 tegn med magasinnavnet hengt på, altså
+ * godt over det Google viser (ca. 60 tegn / 580 px). Google kuttet dem selv,
+ * ofte midt i et ord. Her kuttes tittelen ved ordgrense før den blir for lang,
+ * og magasinnavnet henges ikke på: Google viser nettstedets navn i tillegg, så
+ * suffikset spiste bare plass fra selve saken.
+ */
+export function lagSidetittel(tittel: string, maksLength: number = 62): string {
+  const ren = (tittel || '').trim().replace(/\s+/g, ' ');
+  if (ren.length <= maksLength) return ren;
+
+  /*
+   * Titlene her har formen «kort sagt: utdypning». Når helheten ikke får plass,
+   * er den korte delen foran kolon en hel setning og et bedre søkeresultat enn
+   * en utdypning som er kuttet midt i.
+   *
+   * Kravet om minst fem ord foran kolon er ikke pynt: flere saker deler en kort
+   * inngang som «Styrearbeid i praksis», og kuttet der ville gitt to sider samme
+   * <title>. Med fem ord eller mer beholder hver sak sin egen tittel.
+   */
+  const kolon = ren.indexOf(':');
+  if (kolon >= 30 && kolon <= maksLength) {
+    const foranKolon = ren.slice(0, kolon).trim();
+    if (foranKolon.split(/\s+/).length >= 5) return foranKolon;
+  }
+
+  const sliced = ren.slice(0, maksLength);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > maksLength * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+
+  // En tittel som slutter med «… strøm og» ser avkuttet ut i søket. Fjern
+  // småord på slutten, men aldri så mye at tittelen blir meningsløs.
+  const smaaord = new Set(['i', 'av', 'pa', 'til', 'og', 'for', 'med', 'som', 'er', 'om', 'ved', 'fra']);
+  let deler = trimmed.split(/\s+/);
+  while (deler.length > 4 && smaaord.has(deler[deler.length - 1].toLowerCase())) {
+    deler = deler.slice(0, -1);
+  }
+  const utenHale = deler.join(' ').replace(/[\s,;:–—-]+$/, '');
+
+  // Blir den for kort, er hele tittelen bedre enn en halv setning.
+  return utenHale.length >= 30 ? utenHale : ren;
+}
+
+/**
+ * Meta-beskrivelse for Google.
+ *
+ * Utdraget `extractExcerpt` avslutter med «…», som er riktig i et kort på
+ * forsiden men feil i et søkeresultat. Her kuttes det ved siste hele setning
+ * når det finnes en, ellers ved ordgrense, og teksten avsluttes med punktum.
+ */
+export function lagMetaBeskrivelse(html: string, maksLength: number = 155): string {
+  const ren = stripHtmlToPlainText(html);
+  if (!ren) return '';
+  if (ren.length <= maksLength) return /[.!?]$/.test(ren) ? ren : `${ren}.`;
+
+  const kutt = ren.slice(0, maksLength);
+
+  // Helst slutten på en setning: da leser beskrivelsen som en helhet.
+  const setningsSlutt = Math.max(
+    kutt.lastIndexOf('. '),
+    kutt.lastIndexOf('! '),
+    kutt.lastIndexOf('? ')
+  );
+  if (setningsSlutt > maksLength * 0.55) {
+    return kutt.slice(0, setningsSlutt + 1).trim();
+  }
+
+  const lastSpace = kutt.lastIndexOf(' ');
+  const trimmed = lastSpace > maksLength * 0.6 ? kutt.slice(0, lastSpace) : kutt;
+  const utenHale = trimmed.trim().replace(/[\s,;:–—-]+$/, '');
+  return utenHale ? `${utenHale}.` : '';
+}
+
+export interface InternLenke {
+  tittel: string;
+  sti: string;
+}
+
+function escapeHtml(verdi: string): string {
+  return verdi
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Setter en «Les også»-boks inn i selve artikkelteksten, etter andre avsnitt.
+ *
+ * «Les også» nederst på siden finnes fra før, men den hjelper bare den som
+ * leser helt til bunnen. En boks inne i teksten fanger den som er i ferd med å
+ * forlate saken, og gir en intern lenke fra en indeksert side til en annen.
+ *
+ * Funksjonen kjøres etter `sanitizeHtml`, så det som settes inn her er vår
+ * egen markup med escapet tittel og sti — ikke innhold fra databasen.
+ */
+export function injiserLesOgsa(html: string, lenker: InternLenke[]): string {
+  if (!html || lenker.length === 0) return html;
+
+  const punkter = lenker
+    .map((lenke) => `<li><a href="${escapeHtml(lenke.sti)}">${escapeHtml(lenke.tittel)}</a></li>`)
+    .join('');
+  const boks = `<aside class="les-ogsa-boks" aria-label="Les også"><p class="les-ogsa-tittel">Les også</p><ul>${punkter}</ul></aside>`;
+
+  const andreAvsnitt = (() => {
+    const regex = /<\/p>/gi;
+    let treff: RegExpExecArray | null = null;
+    let antall = 0;
+    while ((treff = regex.exec(html)) !== null) {
+      antall += 1;
+      if (antall === 2) return treff.index + treff[0].length;
+    }
+    return -1;
+  })();
+
+  if (andreAvsnitt > 0) {
+    return `${html.slice(0, andreAvsnitt)}${boks}${html.slice(andreAvsnitt)}`;
+  }
+
+  const forsteAvsnitt = html.search(/<\/p>/i);
+  if (forsteAvsnitt >= 0) {
+    const plass = html.indexOf('</p>', forsteAvsnitt) + 4;
+    return `${html.slice(0, plass)}${boks}${html.slice(plass)}`;
+  }
+
+  return `${boks}${html}`;
+}
+
+/**
  * Finner første bilde-URL i artikkelens HTML-innhold.
  */
 export function extractFirstImage(html: string): string | null {

@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import MobileAppShell from '@/components/MobileAppShell';
 import SiteChrome from '@/components/SiteChrome';
+import SamtykkeAnalyse from '@/components/SamtykkeAnalyse';
 import { SITE_CONFIG } from '@/config/site';
 import { getContrastInk } from '@/lib/articleMeta';
 
@@ -133,21 +134,21 @@ export default function RootLayout({
           {children}
         </SiteChrome>
 
-        {ga4Id ? (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
-              strategy="afterInteractive"
-            />
-            <Script
-              id="ga4-init"
-              strategy="afterInteractive"
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga4Id)});`,
-              }}
-            />
-          </>
-        ) : null}
+        {/*
+          Samtykke først (ekomloven og Consent Mode v2): Google Analytics 4
+          lastes ikke i det hele tatt før leseren har trykket «Godta måling».
+          Standardverdiene under må kjøre før gtag konfigureres, og de står
+          derfor som et beforeInteractive-script før selve målingen.
+
+          Målt 10.12.2026: gtag ble lastet for alle besøk uten
+          «analytics_storage: denied», så crawler- og bottrafikk ble talt som
+          lesere. Det er den støyen som ga 1–6 sekunders snittid og 82–98 %
+          fluktfrekvens i GA4.
+        */}
+        <Script id="samtykke-standard" strategy="beforeInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','analytics_storage':'denied','wait_for_update':500});gtag('js',new Date());`}
+        </Script>
+        {ga4Id ? <SamtykkeAnalyse gaId={ga4Id} accent={theme.accent} /> : null}
         {/*
           Strukturdata: hvem som står bak magasinet, og at domenet er et nettsted.
           Samme opplysning som footeren. WebSite-noden er ikke pynt: uten en

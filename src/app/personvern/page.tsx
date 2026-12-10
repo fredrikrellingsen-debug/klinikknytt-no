@@ -91,9 +91,25 @@ export default function PrivacyPage() {
             3. Informasjonskapsler (cookies) og sporing
           </h2>
           <p style={{ color: 'var(--muted)' }}>
-            {siteName} benytter ingen tredjeparts sporingscookies, atferdsbasert annonsering eller
-            eksterne analyseverktøy som sporer deg på tvers av nettsteder. Det settes kun teknisk nødvendige
-            server- eller sikkerhetsmekanismer for sikker drift og beskyttelse mot misbruk.
+            {siteName} bruker Google Analytics 4 til å måle hvor mange som leser sakene våre.
+            Målingen er samtykkestyrt: den lastes ikke i det hele tatt før du aktivt trykker
+            «Godta måling» i samtykkebanneret, og den er satt opp med Google Consent Mode v2,
+            der lagring for annonsering og analyse er avslått som standard. Uten samtykke
+            settes ingen målekapsler, og Google mottar ingen opplysninger om besøket ditt.
+          </p>
+          <p style={{ color: 'var(--muted)' }}>
+            Sier du ja, bruker Google opplysninger om hvilke sider du besøker, omtrent hvor i
+            landet du er og hvilken nettleser og enhet du bruker, på Googles vegne som
+            databehandler. Vi bruker tallene samlet for å se hvilke saker som leses, og selger
+            dem ikke videre. Du kan trekke samtykket tilbake når som helst med lenken «Endre
+            samtykke» i bunnteksten. Da slettes valget ditt og målekapslene Google har satt,
+            og målingen stopper ved neste sidevisning.
+          </p>
+          <p style={{ color: 'var(--muted)' }}>
+            Ut over dette benyttes ingen tredjeparts sporingscookies, atferdsbasert annonsering
+            eller verktøy som sporer deg på tvers av nettsteder. Det settes kun teknisk
+            nødvendige server- eller sikkerhetsmekanismer for sikker drift og beskyttelse mot
+            misbruk.
           </p>
         </section>
 
