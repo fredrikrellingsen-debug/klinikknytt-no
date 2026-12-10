@@ -162,12 +162,12 @@ export default async function Frontpage({
    *
    * Hver publisert sak tegnes som et kort, og hvert kort finnes både i markup
    * og i Next-payloaden. Arkivet vokser med nye saker, så uten et tak vokser
-   * første-HTML-en med det. De nyeste 15 vises; resten er lenket fra
+   * første-HTML-en med det. De nyeste 12 vises; resten er lenket fra
    * kategorisidene, fra «Les også» på hver artikkel og fra sitemap-en.
    * Er leseren i en kategori eller et søk, vises alle treffene — da har hun
    * bedt om dem.
    */
-  const FORSIDE_MAKS_KORT = 15;
+  const FORSIDE_MAKS_KORT = 12;
   const visteArtikler = isFiltered ? articles : articles.slice(0, FORSIDE_MAKS_KORT);
   const skjulteSaker = articles.length - visteArtikler.length;
 
