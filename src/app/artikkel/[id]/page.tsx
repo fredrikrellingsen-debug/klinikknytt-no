@@ -39,6 +39,18 @@ import {
 
 export const revalidate = 60;
 
+/*
+ * Uten generateStaticParams behandler Next 16 en dynamisk rute som ren
+ * dynamisk selv om revalidate er satt: live svarte artikkelen private/no-store
+ * og rendret mot Postgres per visning. Med generateStaticParams (tom liste) og
+ * standard dynamicParams = true blir ruten SSG med on-demand ISR: første visning
+ * av en artikkel rendres og caches i 60 s, og nye artikler trenger ingen nytt
+ * bygg. Selve listen er bevisst tom fordi bygget ikke har databasetilgang.
+ */
+export async function generateStaticParams(): Promise<{ id: string }[]> {
+  return [];
+}
+
 interface ArticlePageProps {
   // Next 15/16: params er en Promise og må awaites.
   params: Promise<{ id: string }>;
