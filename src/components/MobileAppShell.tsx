@@ -315,7 +315,7 @@ export default function MobileAppShell({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Søk etter tema, saker eller nøkkelord…"
                   aria-label="Søkeord"
-                  className="w-full min-h-[46px] pl-10 pr-3 rounded-xl border text-sm"
+                  className="w-full min-h-[46px] pl-10 pr-3 rounded-xl border text-base"
                   style={{
                     backgroundColor: 'var(--bg)',
                     borderColor: 'var(--border)',

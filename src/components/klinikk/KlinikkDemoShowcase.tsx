@@ -81,7 +81,7 @@ export default function KlinikkDemoShowcase() {
               onChange={(e) => setClinicName(e.target.value)}
               placeholder="Skriv inn klinikknavn (f.eks. Solsiden Tannklinikk)"
               maxLength={60}
-              className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+              className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
               style={{
                 backgroundColor: 'var(--bg)',
                 borderColor: 'var(--border)',
@@ -98,7 +98,7 @@ export default function KlinikkDemoShowcase() {
               id="showcase-specialty"
               value={specialtyId}
               onChange={(e) => setSpecialtyId(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+              className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
               style={{
                 backgroundColor: 'var(--bg)',
                 borderColor: 'var(--border)',

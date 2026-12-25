@@ -139,7 +139,7 @@ export default function LeadForm({
                   minLength={2}
                   maxLength={120}
                   placeholder="Ola Nordmann"
-                  className="w-full min-h-[44px] rounded-md px-3.5 py-2.5 text-sm border outline-none transition-colors focus:ring-2"
+                  className="w-full min-h-[44px] rounded-md px-3.5 py-2.5 text-base border outline-none transition-colors focus:ring-2"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderColor: 'var(--border)',
@@ -162,7 +162,7 @@ export default function LeadForm({
                   name="phone"
                   maxLength={40}
                   placeholder="+47 900 00 000"
-                  className="w-full min-h-[44px] rounded-md px-3.5 py-2.5 text-sm border outline-none transition-colors focus:ring-2"
+                  className="w-full min-h-[44px] rounded-md px-3.5 py-2.5 text-base border outline-none transition-colors focus:ring-2"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderColor: 'var(--border)',
@@ -187,7 +187,7 @@ export default function LeadForm({
                 required
                 maxLength={180}
                 placeholder="ola@bedrift.no"
-                className="w-full min-h-[44px] rounded-md px-3.5 py-2.5 text-sm border outline-none transition-colors focus:ring-2"
+                className="w-full min-h-[44px] rounded-md px-3.5 py-2.5 text-base border outline-none transition-colors focus:ring-2"
                 style={{
                   backgroundColor: 'var(--surface)',
                   borderColor: 'var(--border)',
@@ -210,7 +210,7 @@ export default function LeadForm({
                 rows={3}
                 maxLength={2000}
                 placeholder={messagePlaceholder}
-                className="w-full min-h-[96px] rounded-md px-3.5 py-2.5 text-sm border outline-none transition-colors focus:ring-2"
+                className="w-full min-h-[96px] rounded-md px-3.5 py-2.5 text-base border outline-none transition-colors focus:ring-2"
                 style={{
                   backgroundColor: 'var(--surface)',
                   borderColor: 'var(--border)',

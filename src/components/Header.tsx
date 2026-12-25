@@ -38,7 +38,7 @@ function DesktopSearchForm({
         name="sok"
         defaultValue={initialQuery}
         placeholder="Søk i magasinet…"
-        className={`w-full min-h-[40px] pl-3.5 pr-10 text-xs border transition-colors ${roundedClass}`}
+        className={`w-full min-h-[40px] pl-3.5 pr-10 text-base border transition-colors ${roundedClass}`}
         style={{
           backgroundColor: darkSurface ? 'rgba(255, 255, 255, 0.1)' : 'var(--bg)',
           borderColor: darkSurface ? 'rgba(255, 255, 255, 0.24)' : 'var(--border)',

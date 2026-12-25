@@ -121,14 +121,14 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                 placeholder="Skriv klinikknavn (f.eks. Solsiden Tannklinikk)"
                 aria-label="Klinikknavn i demo"
                 maxLength={60}
-                className="min-h-[34px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-xs w-48 sm:w-56"
+                className="min-h-[34px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-base w-48 sm:w-56"
               />
 
               <select
                 value={specialtyId}
                 onChange={(e) => setSpecialtyId(e.target.value)}
                 aria-label="Velg fagområde i demo"
-                className="min-h-[34px] px-2.5 rounded-md bg-slate-950 border border-white/20 text-white text-xs"
+                className="min-h-[34px] px-2.5 rounded-md bg-slate-950 border border-white/20 text-white text-base"
               >
                 {SPECIALTY_PRESETS.map((sp) => (
                   <option key={sp.id} value={sp.id}>
@@ -144,7 +144,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                 placeholder="Sted/adresse (valgfritt)"
                 aria-label="Sted eller adresse i demo"
                 maxLength={60}
-                className="hidden md:block min-h-[34px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-xs w-44"
+                className="hidden md:block min-h-[34px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-base w-44"
               />
 
               <div className="flex items-center gap-1.5 pl-1">

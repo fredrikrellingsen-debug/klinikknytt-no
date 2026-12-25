@@ -105,7 +105,7 @@ function KlinikkOrderFormInner() {
             value={clinicName}
             onChange={(e) => setClinicName(e.target.value)}
             placeholder="F.eks. Fjordbyen Tannklinikk"
-            className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+            className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -127,7 +127,7 @@ function KlinikkOrderFormInner() {
             name="template"
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
-            className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+            className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -161,7 +161,7 @@ function KlinikkOrderFormInner() {
             minLength={2}
             maxLength={120}
             placeholder="Ditt fulle navn"
-            className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+            className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -185,7 +185,7 @@ function KlinikkOrderFormInner() {
             required
             maxLength={180}
             placeholder="navn@klinikk.no"
-            className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+            className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -210,7 +210,7 @@ function KlinikkOrderFormInner() {
             type="tel"
             maxLength={40}
             placeholder="+47"
-            className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+            className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -233,7 +233,7 @@ function KlinikkOrderFormInner() {
             type="text"
             maxLength={120}
             placeholder="F.eks. fjordbyen-tann.no (eller tomt hvis nytt)"
-            className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
+            className="w-full min-h-[44px] px-3.5 rounded-lg border text-base"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -258,7 +258,7 @@ function KlinikkOrderFormInner() {
           maxLength={2000}
           defaultValue={specialtyLabel ? `Fagområde: ${specialtyLabel}. ` : ''}
           placeholder="Hvilket fagområde driver dere innen, og bruker dere PasientSky, HelseRespons, Physica, Opus eller annet?"
-          className="w-full p-3.5 rounded-lg border text-sm"
+          className="w-full p-3.5 rounded-lg border text-base"
           style={{
             backgroundColor: 'var(--bg)',
             borderColor: 'var(--border)',
