@@ -70,7 +70,7 @@ export default function KlinikkDemoShowcase() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <label htmlFor="showcase-clinic-name" className="sr-only">
               Skriv inn klinikknavn
             </label>
@@ -90,7 +90,7 @@ export default function KlinikkDemoShowcase() {
             />
           </div>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <label htmlFor="showcase-specialty" className="sr-only">
               Velg fagområde
             </label>
@@ -113,7 +113,7 @@ export default function KlinikkDemoShowcase() {
             </select>
           </div>
 
-          <div className="lg:col-span-3 flex items-center gap-2 justify-start lg:justify-end">
+          <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-2 justify-start lg:justify-end">
             <Palette className="w-4 h-4 shrink-0" style={{ color: 'var(--muted)' }} aria-hidden="true" />
             {CLINIC_COLOR_PRESETS.map((preset, idx) => {
               const isSelected = accentHex === preset.hex;
@@ -124,7 +124,7 @@ export default function KlinikkDemoShowcase() {
                   onClick={() => setCustomColorIdx(idx)}
                   aria-label={`Velg farge ${preset.name}`}
                   title={preset.name}
-                  className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 shrink-0"
+                  className="w-10 h-10 rounded-full border-2 transition-transform hover:scale-110 shrink-0"
                   style={{
                     backgroundColor: preset.hex,
                     borderColor: isSelected ? '#0f172a' : '#ffffff',
@@ -309,7 +309,7 @@ export default function KlinikkDemoShowcase() {
                 type="button"
                 onClick={() => setViewport('desktop')}
                 aria-label="Desktop-visning"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
                 style={{
                   backgroundColor: viewport === 'desktop' ? 'var(--accent)' : 'transparent',
                   color: viewport === 'desktop' ? '#ffffff' : 'var(--muted)',
@@ -322,7 +322,7 @@ export default function KlinikkDemoShowcase() {
                 type="button"
                 onClick={() => setViewport('mobile')}
                 aria-label="Mobilvisning"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors"
                 style={{
                   backgroundColor: viewport === 'mobile' ? 'var(--accent)' : 'transparent',
                   color: viewport === 'mobile' ? '#ffffff' : 'var(--muted)',
@@ -336,7 +336,7 @@ export default function KlinikkDemoShowcase() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/klinikk/demo/${activeDemo.slug}${buildDemoQuery()}`}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-lg text-xs font-bold border transition-opacity hover:opacity-85"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg text-xs font-bold border transition-opacity hover:opacity-85"
                 style={{
                   backgroundColor: 'var(--surface)',
                   borderColor: 'var(--border)',
@@ -349,7 +349,7 @@ export default function KlinikkDemoShowcase() {
 
               <a
                 href={`${buildDemoQuery({ mal: activeDemo.slug })}#bestill`}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: 'var(--accent)' }}
               >
                 Velg denne malen

@@ -48,7 +48,7 @@ function DesktopSearchForm({
       <button
         type="submit"
         aria-label="Søk"
-        className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-9 h-9 rounded-md hover:opacity-80"
+        className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 rounded-md hover:opacity-80"
         style={{ color: darkSurface ? 'var(--header-ink)' : 'var(--muted)' }}
       >
         <Search className="w-4 h-4" aria-hidden="true" />
