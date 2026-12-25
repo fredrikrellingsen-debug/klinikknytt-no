@@ -52,7 +52,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href="/klinikk#demoer"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition-colors shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Tilbake til Klinikknytt.no</span>
@@ -69,7 +69,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                   <Link
                     key={tpl.slug}
                     href={`/klinikk/demo/${tpl.slug}${buildQuery()}`}
-                    className="inline-flex items-center min-h-[34px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center min-h-[44px] px-3 rounded-full text-xs font-bold transition-colors whitespace-nowrap"
                     style={{
                       backgroundColor: active ? '#ffffff' : 'transparent',
                       color: active ? '#0f172a' : 'rgba(255,255,255,0.82)',
@@ -87,7 +87,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
               type="button"
               onClick={() => setShowCustomizer((v) => !v)}
               aria-expanded={showCustomizer}
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/15 text-white transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg text-xs font-bold border border-white/20 bg-white/10 hover:bg-white/15 text-white transition-colors"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{showCustomizer ? 'Skjul tilpasning' : 'Tilpass til din klinikk'}</span>
@@ -95,7 +95,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
 
             <Link
               href={orderHref}
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90 shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90 shrink-0"
               style={{ backgroundColor: '#1d4ed8' }}
             >
               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -121,14 +121,14 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                 placeholder="Skriv klinikknavn (f.eks. Solsiden Tannklinikk)"
                 aria-label="Klinikknavn i demo"
                 maxLength={60}
-                className="min-h-[34px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-base w-48 sm:w-56"
+                className="min-h-[44px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-base w-48 sm:w-56"
               />
 
               <select
                 value={specialtyId}
                 onChange={(e) => setSpecialtyId(e.target.value)}
                 aria-label="Velg fagområde i demo"
-                className="min-h-[34px] px-2.5 rounded-md bg-slate-950 border border-white/20 text-white text-base"
+                className="min-h-[44px] px-2.5 rounded-md bg-slate-950 border border-white/20 text-white text-base"
               >
                 {SPECIALTY_PRESETS.map((sp) => (
                   <option key={sp.id} value={sp.id}>
@@ -144,7 +144,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                 placeholder="Sted/adresse (valgfritt)"
                 aria-label="Sted eller adresse i demo"
                 maxLength={60}
-                className="hidden md:block min-h-[34px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-base w-44"
+                className="hidden md:block min-h-[44px] px-3 rounded-md bg-slate-950 border border-white/20 text-white placeholder:text-slate-500 text-base w-44"
               />
 
               <div className="flex items-center gap-1.5 pl-1">
@@ -158,7 +158,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                       onClick={() => setColorIdx(idx)}
                       aria-label={`Test farge ${p.name}`}
                       title={`Test farge: ${p.name}`}
-                      className="w-5 h-5 rounded-full border-2 transition-transform hover:scale-110"
+                      className="w-10 h-10 rounded-full border-2 transition-transform hover:scale-110 shrink-0"
                       style={{
                         backgroundColor: p.hex,
                         borderColor: isSelected ? '#ffffff' : 'rgba(255,255,255,0.25)',
@@ -177,7 +177,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                     setLocation('');
                     setColorIdx(null);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-white ml-auto"
+                  className="inline-flex items-center gap-1 min-h-[44px] px-1 text-[11px] font-semibold text-slate-400 hover:text-white ml-auto"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   Nullstill
@@ -196,7 +196,7 @@ function FullscreenKlinikkDemoInner({ demo }: { demo: ClinicTemplateDemo }) {
                 <Link
                   key={tpl.slug}
                   href={`/klinikk/demo/${tpl.slug}${buildQuery()}`}
-                  className="inline-flex items-center min-h-[32px] px-3 rounded-full text-xs font-bold whitespace-nowrap"
+                  className="inline-flex items-center min-h-[44px] px-3 rounded-full text-xs font-bold whitespace-nowrap"
                   style={{
                     backgroundColor: active ? '#ffffff' : 'rgba(255,255,255,0.08)',
                     color: active ? '#0f172a' : 'rgba(255,255,255,0.85)',
