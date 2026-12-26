@@ -90,6 +90,15 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href="/saker"
+                  className="inline-flex items-center min-h-[44px] hover:underline"
+                  style={{ color: primaryText }}
+                >
+                  Alle saker
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/klinikk"
                   className="inline-flex items-center min-h-[44px] hover:underline font-bold"
                   style={{ color: darkSurface ? 'var(--header-ink)' : 'var(--accent)' }}
