@@ -92,26 +92,26 @@ export default function SamtykkeAnalyse({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-4"
+      className="fixed inset-x-0 bottom-0 z-[70]"
       role="dialog"
       aria-modal="false"
       aria-label="Samtykke til trafikkmåling"
     >
       <div
-        className="mx-auto max-w-3xl border rounded-xl shadow-lg p-4 sm:p-5"
+        className="w-full border-t shadow-lg px-3 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <p className="text-sm leading-relaxed" style={{ color: 'var(--ink)' }}>
+        <p className="text-xs sm:text-sm leading-snug sm:leading-relaxed flex-1 min-w-0" style={{ color: 'var(--ink)' }}>
           <strong>Vi måler trafikk bare hvis du sier ja.</strong> Med samtykke bruker vi
           Google Analytics 4 til å se hvilke saker som leses. Uten samtykke lastes ingenting
           fra Google, og det settes ingen målekapsler. Du kan trekke samtykket tilbake når som
           helst.
         </p>
-        <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => velg('ja')}
-            className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-sm font-bold transition-opacity hover:opacity-90"
+            className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold transition-opacity hover:opacity-90"
             style={{ backgroundColor: accent, color: accentInk }}
           >
             Godta måling
@@ -119,7 +119,7 @@ export default function SamtykkeAnalyse({
           <button
             type="button"
             onClick={() => velg('nei')}
-            className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full border text-sm font-bold transition-colors hover:opacity-85"
+            className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full border text-xs sm:text-sm font-bold transition-colors hover:opacity-85"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -130,7 +130,7 @@ export default function SamtykkeAnalyse({
           </button>
           <Link
             href="/personvern"
-            className="inline-flex items-center min-h-[44px] text-sm font-semibold underline underline-offset-2 hover:opacity-80"
+            className="inline-flex items-center min-h-[40px] text-xs sm:text-sm font-semibold underline underline-offset-2 hover:opacity-80"
             style={{ color: 'var(--accent)' }}
           >
             Les personvernerklæringen
